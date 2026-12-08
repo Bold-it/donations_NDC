@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { CampaignDetail } from '@/features/pages';
+export const Route = createFileRoute('/campaigns_/$id')({ head: () => ({ meta: [{ title: 'Campaign · NDC Donation Platform' }, { name: 'description', content: 'Campaign story, milestones and progress.' }, { property: 'og:title', content: 'Campaign · NDC Donation Platform' }, { property: 'og:description', content: 'Campaign story, milestones and progress.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: function C() { const { id } = Route.useParams(); return <CampaignDetail id={id}/>; } });

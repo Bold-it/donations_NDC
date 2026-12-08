@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { EditorialPage } from '@/features/pages';
+export const Route = createFileRoute('/privacy')({ head: () => ({ meta: [{ title: 'Privacy · NDC Donation Platform' }, { name: 'description', content: 'Privacy for the NDC Donation Platform prototype.' }, { property: 'og:title', content: 'Privacy · NDC Donation Platform' }, { property: 'og:description', content: 'Privacy for the NDC Donation Platform prototype.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: () => <EditorialPage slug="privacy"/> });

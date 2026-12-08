@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Home } from '@/features/home';
+export const Route = createFileRoute('/')({ head: () => ({ meta: [{ title: 'Give with purpose · NDC Donation Platform' }, { name: 'description', content: 'Contribute to the NDC Donation Platform and help build a better Ghana together.' }, { property: 'og:title', content: 'Give with purpose · NDC Donation Platform' }, { property: 'og:description', content: 'Contribute to the NDC Donation Platform and help build a better Ghana together.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: Home });

@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { DesignSystem } from '@/features/pages';
+export const Route = createFileRoute('/design-system')({ head: () => ({ meta: [{ title: 'Design system · NDC Donation Platform' }, { name: 'description', content: 'Design system on the NDC Donation Platform prototype.' }, { property: 'og:title', content: 'Design system · NDC Donation Platform' }, { property: 'og:description', content: 'Design system on the NDC Donation Platform prototype.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: DesignSystem });

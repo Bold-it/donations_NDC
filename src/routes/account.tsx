@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { AccountPage } from '@/features/pages';
+export const Route = createFileRoute('/account')({ head: () => ({ meta: [{ title: 'My giving · NDC Donation Platform' }, { name: 'description', content: 'My giving on the NDC Donation Platform prototype.' }, { property: 'og:title', content: 'My giving · NDC Donation Platform' }, { property: 'og:description', content: 'My giving on the NDC Donation Platform prototype.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: AccountPage });

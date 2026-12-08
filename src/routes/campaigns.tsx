@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { CampaignsPage } from '@/features/pages';
+export const Route = createFileRoute('/campaigns')({ head: () => ({ meta: [{ title: 'Campaigns · NDC Donation Platform' }, { name: 'description', content: 'Campaigns on the NDC Donation Platform prototype.' }, { property: 'og:title', content: 'Campaigns · NDC Donation Platform' }, { property: 'og:description', content: 'Campaigns on the NDC Donation Platform prototype.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: CampaignsPage });

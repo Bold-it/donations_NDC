@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { EditorialPage } from '@/features/pages';
+export const Route = createFileRoute('/about')({ head: () => ({ meta: [{ title: 'About · NDC Donation Platform' }, { name: 'description', content: 'About for the NDC Donation Platform prototype.' }, { property: 'og:title', content: 'About · NDC Donation Platform' }, { property: 'og:description', content: 'About for the NDC Donation Platform prototype.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: () => <EditorialPage slug="about"/> });

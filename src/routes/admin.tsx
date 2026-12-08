@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { AdminPage } from '@/features/pages';
+export const Route = createFileRoute('/admin')({ head: () => ({ meta: [{ title: 'Admin console · NDC Donation Platform' }, { name: 'description', content: 'Admin console on the NDC Donation Platform prototype.' }, { property: 'og:title', content: 'Admin console · NDC Donation Platform' }, { property: 'og:description', content: 'Admin console on the NDC Donation Platform prototype.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: AdminPage });

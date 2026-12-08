@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { TransparencyPage } from '@/features/pages';
+export const Route = createFileRoute('/transparency')({ head: () => ({ meta: [{ title: 'Transparency · NDC Donation Platform' }, { name: 'description', content: 'Transparency on the NDC Donation Platform prototype.' }, { property: 'og:title', content: 'Transparency · NDC Donation Platform' }, { property: 'og:description', content: 'Transparency on the NDC Donation Platform prototype.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: TransparencyPage });
