@@ -8,7 +8,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp
 import { CampaignCard, GovernanceCardPreview, PageHeading, Progress, campaignImage, downloadDemo, Closing } from '@/components/platform';
 import { AllocationChart, FAQBlock } from '@/features/home';
 import { buildPaystackUrl, campaigns, donations, governanceCards, isPhoneLike, regions, money, mockApi, series, type Campaign } from '@/services/mock-api';
-import { sendOtpFn, sendSmsFn, verifyOtpFn } from '@/lib/sms';
+import { sendOtpFn, sendSmsFn, verifyOtpFn, checkSmsBalanceFn, subscribeContactFn } from '@/lib/sms';
 
 const cardFaq = [
   ['What is the Good Governance Card?', 'Introduced by the NDC to bring political campaign funding to everyday Ghanaians and the middle class, the Good Governance Card gives supporters a direct, accountable stake in Ghana’s democratic future.'],
@@ -140,6 +140,7 @@ export function LoginPage() {
   const [contact, setContact] = useState('');
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
+  const [challengeToken, setChallengeToken] = useState('');
   const [otpHint, setOtpHint] = useState('');
   const [otpError, setOtpError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -159,6 +160,7 @@ export function LoginPage() {
         toast.error(res.providerMessage);
         return;
       }
+      setChallengeToken(res.challengeToken ?? '');
       setOtpHint(res.providerMessage);
       toast.success(res.providerMessage);
       setSent(true);
@@ -177,7 +179,9 @@ export function LoginPage() {
     }
     setBusy(true);
     try {
-      const res = await verifyOtpFn({ data: { phone: contact, code } });
+      const res = await verifyOtpFn({
+        data: { phone: contact, code, ...(challengeToken ? { challengeToken } : {}) },
+      });
       if (!res.verified) {
         setOtpError(res.providerMessage);
         return;
@@ -239,13 +243,17 @@ const smsTemplates = [
 function SmsOutreachPanel() {
   const [phone, setPhone] = useState('024 000 0000');
   const [message, setMessage] = useState(smsTemplates[0]!.text);
+  const [schedule, setSchedule] = useState('');
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [balanceNote, setBalanceNote] = useState<string | null>(null);
 
   const send = async () => {
     setSending(true);
     try {
-      const res = await sendSmsFn({ data: { phone, message } });
+      const res = await sendSmsFn({
+        data: { phone, message, ...(schedule.trim() ? { schedule: schedule.trim() } : {}) },
+      });
       setStatus(res.providerMessage);
       if (res.ok) toast.success(res.providerMessage);
       else toast.error(res.providerMessage);
@@ -256,10 +264,38 @@ function SmsOutreachPanel() {
     }
   };
 
+  const checkBalance = async () => {
+    try {
+      const res = await checkSmsBalanceFn();
+      setBalanceNote(res.providerMessage);
+      if (res.ok) toast.success(res.providerMessage);
+      else toast.error(res.providerMessage);
+    } catch {
+      toast.error('Could not check Arkesel balance.');
+    }
+  };
+
+  const saveContact = async () => {
+    try {
+      const res = await subscribeContactFn({ data: { phone, phoneBook: 'NDC Supporters' } });
+      setStatus(res.providerMessage);
+      if (res.ok) toast.success(res.providerMessage);
+      else toast.error(res.providerMessage);
+    } catch {
+      toast.error('Could not save contact to Arkesel.');
+    }
+  };
+
   return (
     <div className="panel">
-      <h2>Arkesel SMS Outreach</h2>
-      <p className="muted-copy">Send supporter thank-you messages, campaign alerts, or Paystack donation links directly to Ghanaian phone numbers via Arkesel.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 className="!mb-0">Arkesel SMS Outreach</h2>
+        <Button type="button" variant="outline" size="sm" onClick={checkBalance}>
+          Check Arkesel balance
+        </Button>
+      </div>
+      {balanceNote && <div className="notice mb-4">{balanceNote}</div>}
+      <p className="muted-copy">Send or schedule supporter thank-you messages, campaign alerts, or Paystack donation links via Arkesel, or add contacts to your phonebook.</p>
       <div className="flex flex-wrap gap-2 mb-4">
         {smsTemplates.map((t) => (
           <Button key={t.label} type="button" variant="outline" size="sm" onClick={() => setMessage(t.text)}>
@@ -272,12 +308,21 @@ function SmsOutreachPanel() {
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="024 000 0000" />
       </label>
       <label className="field-label">
+        Schedule time <span className="optional">Optional</span>
+        <input value={schedule} onChange={(e) => setSchedule(e.target.value)} placeholder="e.g. 12-12-2026 09:00 AM" />
+      </label>
+      <label className="field-label">
         SMS message
         <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={480} />
       </label>
-      <Button variant="donate" disabled={sending || !message.trim()} onClick={send}>
-        <MessageSquare size={16} />{sending ? 'Sending via Arkesel...' : 'Send SMS via Arkesel'}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button variant="donate" disabled={sending || !message.trim()} onClick={send}>
+          <MessageSquare size={16} />{sending ? 'Sending via Arkesel...' : schedule.trim() ? 'Schedule SMS via Arkesel' : 'Send SMS via Arkesel'}
+        </Button>
+        <Button type="button" variant="outline" onClick={saveContact}>
+          Save to Arkesel phonebook
+        </Button>
+      </div>
       {status && <div className="notice mt-4">{status}</div>}
     </div>
   );

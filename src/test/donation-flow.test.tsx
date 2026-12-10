@@ -22,8 +22,17 @@ const sendSmsMock = vi.fn(async ({ data }: { data: { phone: string; message: str
   providerMessage: `Demo mode — simulated SMS to ${data.phone}.`,
 }));
 
+const subscribeContactMock = vi.fn(async ({ data }: { data: { phone: string } }) => ({
+  ok: true,
+  mode: 'demo' as const,
+  recipient: data.phone,
+  phoneBook: 'NDC Supporters',
+  providerMessage: `Saved ${data.phone} to NDC Supporters.`,
+}));
+
 vi.mock('@/lib/sms', () => ({
   sendSmsFn: (opts: { data: { phone: string; message: string } }) => sendSmsMock(opts),
+  subscribeContactFn: (opts: { data: { phone: string } }) => subscribeContactMock(opts),
 }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

@@ -47,11 +47,28 @@ const verifyOtpMock = vi.fn(async () => ({
   mode: 'demo' as const,
   providerMessage: 'Demo OTP verified.',
 }));
+const checkBalanceMock = vi.fn(async () => ({
+  ok: true,
+  mode: 'live' as const,
+  balance: 4,
+  user: 'Moses Nyarko',
+  country: 'Ghana',
+  providerMessage: 'Arkesel balance: 4 SMS (Moses Nyarko · Ghana).',
+}));
+const subscribeContactMock = vi.fn(async ({ data }: { data: { phone: string } }) => ({
+  ok: true,
+  mode: 'demo' as const,
+  recipient: data.phone,
+  phoneBook: 'NDC Supporters',
+  providerMessage: `Saved ${data.phone} to NDC Supporters.`,
+}));
 
 vi.mock('@/lib/sms', () => ({
-  sendSmsFn: (opts: { data: { phone: string; message: string } }) => sendSmsMock(opts),
+  sendSmsFn: (opts: { data: { phone: string; message: string; schedule?: string } }) => sendSmsMock(opts),
   sendOtpFn: (opts: { data: { phone: string } }) => sendOtpMock(opts),
   verifyOtpFn: () => verifyOtpMock(),
+  checkSmsBalanceFn: () => checkBalanceMock(),
+  subscribeContactFn: (opts: { data: { phone: string } }) => subscribeContactMock(opts),
 }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -408,6 +425,11 @@ describe('Platform features end-to-end', { timeout: 15000 }, () => {
     await setInputValue(roleSelect, 'Campaign Manager');
     await click(findByText<HTMLButtonElement>(container, '.admin-side button', /^SMS Outreach$/i));
     expect(container.textContent).toMatch(/Arkesel SMS Outreach/i);
+    await click(findByText<HTMLButtonElement>(container, 'button', /Check Arkesel balance/i));
+    expect(checkBalanceMock).toHaveBeenCalled();
+    expect(container.textContent).toMatch(/Arkesel balance: 4 SMS/i);
+    await click(findByText<HTMLButtonElement>(container, 'button', /Save to Arkesel phonebook/i));
+    expect(subscribeContactMock).toHaveBeenCalled();
     await click(findByText<HTMLButtonElement>(container, 'button', /Send SMS via Arkesel/i));
     expect(sendSmsMock).toHaveBeenCalled();
   });

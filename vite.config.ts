@@ -9,11 +9,10 @@ import tsConfigPaths from "vite-tsconfig-paths";
 export default defineConfig(({ command, mode }) => {
   if (command === "serve") {
     const env = loadEnv(mode, process.cwd(), "");
-    if (env["ARKESEL_API_KEY"] && !process.env["ARKESEL_API_KEY"]) {
-      process.env["ARKESEL_API_KEY"] = env["ARKESEL_API_KEY"];
-    }
-    if (env["ARKESEL_SENDER_ID"] && !process.env["ARKESEL_SENDER_ID"]) {
-      process.env["ARKESEL_SENDER_ID"] = env["ARKESEL_SENDER_ID"];
+    for (const key of ["ARKESEL_API_KEY", "ARKESEL_SENDER_ID", "ARKESEL_PHONE_BOOK"] as const) {
+      if (env[key] && !process.env[key]) {
+        process.env[key] = env[key];
+      }
     }
   }
 
