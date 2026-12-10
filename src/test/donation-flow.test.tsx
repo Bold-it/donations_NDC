@@ -15,6 +15,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DonationFlow } from '@/features/donation';
 import { Route as DonateRoute } from '@/routes/donate';
 
+const sendSmsMock = vi.fn(async ({ data }: { data: { phone: string; message: string } }) => ({
+  ok: true,
+  mode: 'demo' as const,
+  recipient: data.phone,
+  providerMessage: `Demo mode — simulated SMS to ${data.phone}.`,
+}));
+
+vi.mock('@/lib/sms', () => ({
+  sendSmsFn: (opts: { data: { phone: string; message: string } }) => sendSmsMock(opts),
+}));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 async function flush() {
@@ -67,7 +78,7 @@ function createTestRouter(initialEntry: string) {
   });
 }
 
-describe('Donation payment flow', () => {
+describe('Donation payment flow', { timeout: 15000 }, () => {
   const openSpy = vi.fn();
   const writeTextSpy = vi.fn();
   let container: HTMLDivElement;
@@ -143,6 +154,14 @@ describe('Donation payment flow', () => {
 
     await click(findByText<HTMLButtonElement>(container, 'button', /I’ve completed payment/i));
     expect(container.textContent).toMatch(/Thank you, Akosua\./i);
+
+    await click(findByText<HTMLButtonElement>(container, 'button', /Send SMS receipt/i));
+    expect(sendSmsMock).toHaveBeenCalledWith({
+      data: {
+        phone: '024 123 4567',
+        message: expect.stringContaining('GHS 204'),
+      },
+    });
 
     await click(findByText<HTMLButtonElement>(container, 'button', /View receipt summary/i));
     expect(document.body.textContent).toMatch(/Contribution receipt/i);

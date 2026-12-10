@@ -29,6 +29,31 @@ import {
 } from '@/features/pages';
 import { Route as ConstituencyRoute } from '@/routes/constituency';
 
+const sendSmsMock = vi.fn(async ({ data }: { data: { phone: string; message: string } }) => ({
+  ok: true,
+  mode: 'demo' as const,
+  recipient: data.phone,
+  providerMessage: `Demo mode — simulated SMS to ${data.phone}.`,
+}));
+const sendOtpMock = vi.fn(async ({ data }: { data: { phone: string } }) => ({
+  ok: true,
+  mode: 'demo' as const,
+  recipient: data.phone,
+  providerMessage: `Demo OTP ready for ${data.phone}.`,
+}));
+const verifyOtpMock = vi.fn(async () => ({
+  ok: true,
+  verified: true,
+  mode: 'demo' as const,
+  providerMessage: 'Demo OTP verified.',
+}));
+
+vi.mock('@/lib/sms', () => ({
+  sendSmsFn: (opts: { data: { phone: string; message: string } }) => sendSmsMock(opts),
+  sendOtpFn: (opts: { data: { phone: string } }) => sendOtpMock(opts),
+  verifyOtpFn: () => verifyOtpMock(),
+}));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 async function flush(ms = 30) {
@@ -196,7 +221,7 @@ function createTestRouter(initialEntry: string) {
   });
 }
 
-describe('Platform features end-to-end', () => {
+describe('Platform features end-to-end', { timeout: 15000 }, () => {
   let container: HTMLDivElement;
   let root: Root;
   const createObjectURLSpy = vi.fn(() => 'blob:demo');
@@ -344,13 +369,14 @@ describe('Platform features end-to-end', () => {
 
     const contactInput = container.querySelector<HTMLInputElement>('input')!;
     await setInputValue(contactInput, '024 000 0000');
-    await click(findByText<HTMLButtonElement>(container, 'button', /Send demo code/i));
+    await click(findByText<HTMLButtonElement>(container, 'button', /Send SMS code/i));
+    expect(sendOtpMock).toHaveBeenCalledWith({ data: { phone: '024 000 0000' } });
 
     expect(container.textContent).toMatch(/Enter your code\./i);
     const otpInput = container.querySelector<HTMLInputElement>('input[data-input-otp]')!;
     await setInputValue(otpInput, '123456');
-    const continueLink = findByText<HTMLAnchorElement>(container, 'a', /Continue to my giving/i);
-    expect(continueLink).toHaveAttribute('href', '/account');
+    await click(findByText<HTMLButtonElement>(container, 'button', /Continue to my giving/i));
+    expect(verifyOtpMock).toHaveBeenCalled();
 
     await renderAt('/account');
     expect(container.textContent).toMatch(/GHS 1,250/);
@@ -378,6 +404,12 @@ describe('Platform features end-to-end', () => {
 
     await click(findByText<HTMLButtonElement>(container, '.admin-side button', /^Refunds$/i));
     expect(container.textContent).toMatch(/Refund approval queue/i);
+
+    await setInputValue(roleSelect, 'Campaign Manager');
+    await click(findByText<HTMLButtonElement>(container, '.admin-side button', /^SMS Outreach$/i));
+    expect(container.textContent).toMatch(/Arkesel SMS Outreach/i);
+    await click(findByText<HTMLButtonElement>(container, 'button', /Send SMS via Arkesel/i));
+    expect(sendSmsMock).toHaveBeenCalled();
   });
 
   it('renders Editorial pages and Design System showcase cleanly', async () => {

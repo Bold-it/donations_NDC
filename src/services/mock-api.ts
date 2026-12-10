@@ -43,6 +43,27 @@ export function feeFor(amount: number) { return Math.round(amount * 0.02 * 100) 
 export function giftTotal(amount: number, cover: boolean) { return amount + (cover ? feeFor(amount) : 0); }
 export function convertGift(amount: number, currency: string) { const rates: Record<string, number> = { GHS: 1, USD: 0.067, GBP: 0.053, EUR: 0.062 }; return Math.round(amount * (rates[currency] ?? 1) * 100) / 100; }
 export function detectNetwork(phone: string) { const value = phone.replace(/\D/g, '').replace(/^233/, '0'); if (/^(020|050)/.test(value)) return 'Telecel Cash'; if (/^(026|027|056|057)/.test(value)) return 'AirtelTigo Money'; return 'MTN MoMo'; }
+
+/** Check whether an input string looks like a phone number rather than an email address. */
+export function isPhoneLike(input: string): boolean {
+  const trimmed = input.trim();
+  return !trimmed.includes('@') && /^\+?[0-9\s()-]{9,18}$/.test(trimmed);
+}
+
+/** Normalize a local Ghanaian (024...) or international phone number into E.164 format (+233...). */
+export function normalizeGhanaPhone(raw: string): string {
+  const trimmed = raw.trim();
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0') && digits.length === 10) {
+    return `+233${digits.slice(1)}`;
+  }
+  if (digits.startsWith('233') && digits.length === 12) {
+    return `+${digits}`;
+  }
+  return `+${digits}`;
+}
+
 export const PAYSTACK_CHECKOUT_URL = 'https://paystack.shop/pay/i7k9nhia99';
 
 /** Build a prefilled Paystack checkout URL for the given donor gift details. */
