@@ -211,4 +211,11 @@ describe('Donation payment flow', () => {
       'https://paystack.shop/pay/i7k9nhia99?amount=100&first_name=Akosua&last_name=Mensah&email=akosua.demo%40example.com',
     );
   });
+
+  it('shows a personalized Good Governance Card preview when a card tier is selected', async () => {
+    await renderAt('/donate?designation=Good%20Governance%20Card%20%E2%80%94%20Gold&amount=5000');
+
+    expect(container.querySelector('.gov-card-face.gov-tier-gold')).not.toBeNull();
+    expect(findByText<HTMLElement>(container, 'dd', /Good Governance Card — Gold/)).toBeInTheDocument();
+  });
 });

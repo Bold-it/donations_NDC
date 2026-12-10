@@ -23,6 +23,7 @@ import {
   DesignSystem,
   EditorialPage,
   FAQPage,
+  GovernanceCardsPage,
   LoginPage,
   TransparencyPage,
 } from '@/features/pages';
@@ -81,6 +82,11 @@ function createTestRouter(initialEntry: string) {
   });
 
   const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home });
+  const cardsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/cards',
+    component: GovernanceCardsPage,
+  });
   const campaignsRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/campaigns',
@@ -166,6 +172,7 @@ function createTestRouter(initialEntry: string) {
 
   const routeTree = rootRoute.addChildren([
     indexRoute,
+    cardsRoute,
     campaignsRoute,
     campaignDetailRoute,
     constituencyRoute,
@@ -383,5 +390,31 @@ describe('Platform features end-to-end', () => {
     await renderAt('/design-system');
     expect(container.textContent).toMatch(/Dignified\. Optimistic\. Clear\./i);
     expect(container.querySelectorAll('.swatch').length).toBe(6);
+  });
+
+  it('supports Good Governance Cards live customizer, 8 tiers, and Paystack links on /cards', async () => {
+    await renderAt('/cards');
+
+    expect(container.querySelectorAll('.gov-tier-card').length).toBe(8);
+    expect(container.textContent).toMatch(/Standard Good Governance Card/i);
+
+    const tierSelect = container.querySelector<HTMLSelectElement>('.gov-customizer select')!;
+    await setInputValue(tierSelect, 'gold');
+    expect(container.textContent).toMatch(/Gold Good Governance Card/i);
+
+    const nameInput = container.querySelector<HTMLInputElement>('.gov-customizer input')!;
+    await setInputValue(nameInput, 'Kwame Boateng');
+    expect(container.querySelector('.gov-customizer-preview')?.textContent).toMatch(/Kwame Boateng/i);
+
+    await click(findByText<HTMLButtonElement>(container, '.gov-customizer button', /Monthly/i));
+    const paystackLink = findByText<HTMLAnchorElement>(
+      container,
+      '.gov-customizer a',
+      /Express pay GHS 500 via Paystack/i,
+    );
+    expect(paystackLink).toHaveAttribute(
+      'href',
+      'https://paystack.shop/pay/i7k9nhia99?amount=500&first_name=Kwame&last_name=Boateng',
+    );
   });
 });

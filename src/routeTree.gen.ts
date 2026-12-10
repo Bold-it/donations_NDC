@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
+import { Route as CardsRouteImport } from './routes/cards'
 import { Route as ConstituencyRouteImport } from './routes/constituency'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
@@ -49,6 +50,11 @@ const AdminRoute = AdminRouteImport.update({
 const CampaignsRoute = CampaignsRouteImport.update({
   id: '/campaigns',
   path: '/campaigns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CardsRoute = CardsRouteImport.update({
+  id: '/cards',
+  path: '/cards',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConstituencyRoute = ConstituencyRouteImport.update({
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/campaigns': typeof CampaignsRoute
+  '/cards': typeof CardsRoute
   '/constituency': typeof ConstituencyRoute
   '/contact': typeof ContactRoute
   '/design-system': typeof DesignSystemRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/campaigns': typeof CampaignsRoute
+  '/cards': typeof CardsRoute
   '/constituency': typeof ConstituencyRoute
   '/contact': typeof ContactRoute
   '/design-system': typeof DesignSystemRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/campaigns': typeof CampaignsRoute
+  '/cards': typeof CardsRoute
   '/constituency': typeof ConstituencyRoute
   '/contact': typeof ContactRoute
   '/design-system': typeof DesignSystemRoute
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/campaigns'
+    | '/cards'
     | '/constituency'
     | '/contact'
     | '/design-system'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/campaigns'
+    | '/cards'
     | '/constituency'
     | '/contact'
     | '/design-system'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/campaigns'
+    | '/cards'
     | '/constituency'
     | '/contact'
     | '/design-system'
@@ -225,6 +237,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
   CampaignsRoute: typeof CampaignsRoute
+  CardsRoute: typeof CardsRoute
   ConstituencyRoute: typeof ConstituencyRoute
   ContactRoute: typeof ContactRoute
   DesignSystemRoute: typeof DesignSystemRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/campaigns'
       fullPath: '/campaigns'
       preLoaderRoute: typeof CampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cards': {
+      id: '/cards'
+      path: '/cards'
+      fullPath: '/cards'
+      preLoaderRoute: typeof CardsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/constituency': {
@@ -361,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
   CampaignsRoute: CampaignsRoute,
+  CardsRoute: CardsRoute,
   ConstituencyRoute: ConstituencyRoute,
   ContactRoute: ContactRoute,
   DesignSystemRoute: DesignSystemRoute,

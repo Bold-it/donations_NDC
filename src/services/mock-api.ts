@@ -1,5 +1,25 @@
 import { z } from 'zod';
 
+export interface GovernanceCardTier {
+  id: 'loyalty' | 'standard' | 'bronze' | 'silver' | 'gold' | 'platinum' | 'prestige' | 'prestige-plus';
+  name: string;
+  tagline: string;
+  oneTimeAmount: number;
+  monthlyAmount: number;
+  summary: string;
+}
+
+export const governanceCards: GovernanceCardTier[] = [
+  { id: 'loyalty', name: 'Loyalty', tagline: 'Grassroots inclusion', oneTimeAmount: 100, monthlyAmount: 20, summary: 'Entry membership card empowering everyday citizens to take a direct stake in community organising.' },
+  { id: 'standard', name: 'Standard', tagline: 'People-powered core', oneTimeAmount: 500, monthlyAmount: 50, summary: 'The classic Good Governance Card: GHS 500 card registration with GHS 50 monthly participation and online status tracking.' },
+  { id: 'bronze', name: 'Bronze', tagline: 'Community mobiliser', oneTimeAmount: 1000, monthlyAmount: 100, summary: 'Supports local constituency dialogues, civic literature, and volunteer coordination across branches.' },
+  { id: 'silver', name: 'Silver', tagline: 'Constituency builder', oneTimeAmount: 2500, monthlyAmount: 200, summary: 'Strengthens regional outreach teams and youth leadership workshops across Ghana.' },
+  { id: 'gold', name: 'Gold', tagline: 'Regional champion', oneTimeAmount: 5000, monthlyAmount: 500, summary: 'Sustains multi-constituency civic education drives and digital accountability reporting.' },
+  { id: 'platinum', name: 'Platinum', tagline: 'National steward', oneTimeAmount: 10000, monthlyAmount: 1000, summary: 'Backbone patronage accelerating regional readiness and community mobilisation initiatives.' },
+  { id: 'prestige', name: 'Prestige', tagline: 'Leadership patron', oneTimeAmount: 25000, monthlyAmount: 2500, summary: 'High-impact governance patronage advancing nationwide participation and transparent stewardship.' },
+  { id: 'prestige-plus', name: 'Prestige Plus', tagline: 'Founders’ circle', oneTimeAmount: 50000, monthlyAmount: 5000, summary: 'Premier supporter card championing broad-based democratic accountability and national renewal.' },
+];
+
 export const presets = [20, 50, 100, 200, 500] as const;
 export const regions = ['Ahafo', 'Ashanti', 'Bono', 'Bono East', 'Central', 'Eastern', 'Greater Accra', 'North East', 'Northern', 'Oti', 'Savannah', 'Upper East', 'Upper West', 'Volta', 'Western', 'Western North'];
 export interface Campaign { id: string; title: string; region: string; category: string; raised: number; goal: number; donors: number; description: string; status: 'Active' | 'Completed'; }
